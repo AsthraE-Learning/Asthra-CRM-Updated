@@ -500,7 +500,12 @@ const sel = (id, label, list, v) => `<select data-filter="${id}" aria-label="${l
 const isOpen = l => ![WON, LOST].includes(l.stage);
 const followState = l => !isOpen(l) ? '' : !l.followUp ? 'No date' : l.followUp < isoDay() ? 'Overdue' : l.followUp === isoDay() ? 'Today' : 'Upcoming';
 const courseLabel = l => find('courses', l.courseId)?.name || 'Not decided';
+// When each lead was last tapped, remembered on this device.
+const tapped = () => { try { return JSON.parse(lsGet('asthra-tapped')) || {}; } catch (e) { return {}; } };
+const byTap = dir => (a, b) => { const t = tapped(), x = t[a.id], y = t[b.id]; return x && y ? (x - y) * dir : x ? -1 : y ? 1 : 0; };
 const SORTS = {
+  tapLast: ['Last tapped first', byTap(-1)],
+  tapFirst: ['First tapped first', byTap(1)],
   new: ['Newest first', (a, b) => b.createdDate.localeCompare(a.createdDate)],
   old: ['Oldest first', (a, b) => a.createdDate.localeCompare(b.createdDate)],
   name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
@@ -533,11 +538,12 @@ function leadRows() {
   const all = rows.length && rows.every(l => ui.selected.has(l.id));
   const bulk = ui.selected.size ? `<div class="chip"><b>${ui.selected.size}</b> selected<button class="sm" data-act="bulkEdit">Change stage / counsellor</button><button class="sm" data-act="exportSelected">Export</button><button class="sm" data-act="clearSel">✕ Clear</button></div>` : '';
   return chip + bulk + `<div class="grid card">
-    <div class="gridscroll">${rows.length ? `<table class="stack leads"><thead><tr><th><input type="checkbox" data-selall ${all ? 'checked' : ''} aria-label="Select page"></th><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+    <div class="gridscroll">${rows.length ? `<table class="stack leads"><thead><tr><th><input type="checkbox" data-selall ${all ? 'checked' : ''} aria-label="Select page"></th><th></th>${cols.map(c => `<th>${c}${c === 'Lead name' ? ` <span class="nowrap">${tapArrow('tapLast', '▲', 'Last tapped first')}${tapArrow('tapFirst', '▼', 'First tapped first')}</span>` : ''}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(l => `<tr><td class="pick"><input type="checkbox" data-sel="${esc(l.id)}" ${ui.selected.has(l.id) ? 'checked' : ''} aria-label="Select ${esc(l.name)}"></td><td class="flagcell">${flag(l)}</td>${cells(l).map((v, i) => `<td data-l="${cols[i]}"><div>${v}</div></td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="mut pad">No leads match.</p>'}</div>
     <div class="foot"><span>Total records <b>${list.length}</b></span><span class="row"><button class="sm" data-act="page" data-id="-1" ${ui.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${list.length ? (ui.page - 1) * PER_PAGE + 1 : 0} to ${Math.min(ui.page * PER_PAGE, list.length)}<button class="sm" data-act="page" data-id="1" ${ui.page === pagesN ? 'disabled' : ''} aria-label="Next page">›</button></span></div></div>`;
 }
 
+const tapArrow = (key, icon, label) => `<button class="sm ${ui.sort === key ? 'on' : ''}" style="${ui.sort === key ? 'background:#2b63d9;color:#fff' : ''}" data-act="tapSort" data-id="${key}" title="${label}" aria-label="${label}">${icon}</button>`;
 function filterPanel() {
   const uniq = list => [...new Set(list)];
   const group = (key, title, options) => `<details ${['stage','follow'].includes(key) || filters[key].length ? 'open' : ''}><summary>${title}</summary>${options.map(o => `<label><input type="checkbox" data-f="${key}" value="${esc(o)}" ${filters[key].includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</details>`;
@@ -859,7 +865,8 @@ const actions = {
     }
     ui.selected.clear();
   }),
-  addLead: () => editLead(), editLead, view: id => { closeModal(); if (!window.open(location.href.split('#')[0] + '#lead/' + id, 'lead-' + id)) location.hash = 'lead/' + id; },
+  addLead: () => editLead(), editLead, tapSort: k => { ui.sort = k; ui.page = 1; render(); },
+  view: id => { closeModal(); lsSet('asthra-tapped', JSON.stringify({ ...tapped(), [id]: Date.now() })); if ($('#leadlist')) refreshList(); if (!window.open(location.href.split('#')[0] + '#lead/' + id, 'lead-' + id)) location.hash = 'lead/' + id; },
   goBack: () => history.length > 1 ? history.back() : (location.hash = 'Enquiries'),
   addComment: id => commentForm(id), editComment: id => commentForm(null, id),
   addTask: id => taskForm(id), editTask: id => taskForm(null, id),
@@ -988,4 +995,4 @@ async function start() {
 start();
 </script>
 </body>
-
+</html>
