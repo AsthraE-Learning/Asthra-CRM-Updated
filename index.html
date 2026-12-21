@@ -234,7 +234,7 @@ const Store = {
       const data = saved || Object.assign(seed(), { version: 2 });
       upgrade(data);
       Object.assign(db, data, { version: 2 });
-      if (saved) this.persist();
+      this.persist();
       this.user = { name: 'Demo Admin', role: 'admin' };
       return true;
     }
@@ -327,7 +327,8 @@ function leadPage(id) {
   const l = find('leads', id);
   if (!l) return '<div class="card">This lead was not found. <a href="#Enquiries">Back to leads</a></div>';
   const a = db.admissions.find(x => x.leadId === id);
-  const log = db.activities.filter(x => x.leadId === id).sort((x, y) => y.at.localeCompare(x.at));
+  const comments = db.activities.filter(x => x.leadId === id && x.type === 'Comment').sort((x, y) => y.at.localeCompare(x.at));
+  const log = db.activities.filter(x => x.leadId === id && x.type !== 'Comment').sort((x, y) => y.at.localeCompare(x.at));
   const tasks = db.tasks.filter(t => t.leadId === id).sort((x, y) => (!!x.done - !!y.done) || x.at.localeCompare(y.at));
   const info = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v || '—'}</dd>`).join('')}</dl>`;
   return `<div class="toolbar"><button data-act="goBack">← Back</button><span class="spacer"></span>${btn('editLead', id, 'Edit lead')}${a ? '' : btn('admit', id, 'Admit', 'primary')}${can('admin') ? btn('delLead', id, 'Delete', 'danger') : ''}</div>
@@ -339,7 +340,8 @@ function leadPage(id) {
       <div class="card"><h2>Admission & fees</h2>${a ? info([['Batch', esc(find('batches', a.batchId)?.name)], ['Admitted on', fmt(a.date)], ['Payment plan', esc(planText(a))], ['Total fee', money(a.netFee)], ['Paid', money(paid(a))], ['Balance', money(balance(a))], ['Next due', balance(a) > 0 ? fmt(nextDue(a)) : 'Fully paid']]) +
         `<div class="row">${balance(a) > 0 && can('admin', 'accountant') ? btn('pay', a.id, 'Collect fee', 'primary') : ''}</div>` +
         table(['Receipt', 'Date', 'Mode', 'Amount', ''], db.payments.filter(p => p.admissionId === a.id).map(p => [esc(p.receiptNo), fmt(p.date), esc(p.mode), money(p.amount), btn('receipt', p.id, 'Print')]), 'No payments yet.') : '<p class="mut">Not admitted yet.</p>'}</div></div>
-    <div class="card" style="margin-top:14px"><h2>Tasks</h2>${taskList(tasks)}</div>
+    <div class="card" style="margin-top:14px"><h2>Comments</h2><div class="row">${btn('addComment', id, '+ Add comment', 'primary')}</div>${comments.length ? comments.map(x => `<p><span class="mut">${esc(x.by)} · Added ${esc(stampText(x.at))}${x.updatedAt ? ` · <b>Updated ${esc(stampText(x.updatedAt))}</b> by ${esc(x.updatedBy)}` : ''}</span><br><span style="white-space:pre-wrap">${esc(x.note)}</span><br>${btn('editComment', x.id, 'Edit')}</p>`).join('') : '<p class="mut">No comments yet.</p>'}</div>
+    <div class="card"><h2>Tasks</h2>${taskList(tasks)}</div>
     <div class="card"><h2>History</h2>${log.length ? log.map(x => `<p><span class="mut">${esc(new Date(x.at).toLocaleString('en-IN'))} · ${esc(x.by)} · ${esc(x.type)}</span><br>${esc(x.note)}</p>`).join('') : '<p class="mut">No activity yet.</p>'}</div>`;
 }
 
@@ -683,6 +685,14 @@ function editLead(id) {
   });
 }
 const logActivity = (leadId, type, note) => Store.save('activities', { leadId, type, note, at: new Date().toISOString(), by: Store.user.name });
+const stampText = d => new Date(d).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+function commentForm(leadId, id) {
+  const c = find('activities', id);
+  formModal(c ? 'Edit comment' : 'Add comment', [['note', 'Comment *', 'textarea']], c ? { note: c.note } : {}, async v => {
+    if (!c) await logActivity(leadId, 'Comment', v.note);
+    else if (v.note !== c.note) await Store.save('activities', { ...c, note: v.note, updatedAt: new Date().toISOString(), updatedBy: Store.user.name });
+  });
+}
 function followup(id) {
   const l = find('leads', id);
   formModal('Follow-up: ' + l.name, [['type','Type','select',['Call','WhatsApp','SMS','Email','Visit','Demo class']], ['stage','Lead stage','select',STAGES], ['followUp','Next follow-up','date'], ['note','What happened? *','textarea']],
@@ -849,8 +859,9 @@ const actions = {
     }
     ui.selected.clear();
   }),
-  addLead: () => editLead(), editLead, view: id => { closeModal(); location.hash = 'lead/' + id; },
+  addLead: () => editLead(), editLead, view: id => { closeModal(); if (!window.open(location.href.split('#')[0] + '#lead/' + id, 'lead-' + id)) location.hash = 'lead/' + id; },
   goBack: () => history.length > 1 ? history.back() : (location.hash = 'Enquiries'),
+  addComment: id => commentForm(id), editComment: id => commentForm(null, id),
   addTask: id => taskForm(id), editTask: id => taskForm(null, id),
   taskDone: async id => { const t = await Store.save('tasks', { ...find('tasks', id), done: true }); await logActivity(t.leadId, 'Task done', t.title); await emailReminder(t, true); render(); },
   delTask: async id => { if (!confirm('Delete this task?')) return; const t = find('tasks', id); await Store.remove('tasks', id); await emailReminder(t, true); render(); },
@@ -957,6 +968,13 @@ document.addEventListener('change', e => {
   if (d.range) { range[d.range] = el.value; render(); }
   if (d.rep) { rep[d.rep] = el.value; render(); }
 });
+// Keep several open tabs in step, so one tab never saves over another tab's changes.
+window.addEventListener('storage', e => {
+  if (CLOUD || e.key !== KEY || !e.newValue) return;
+  Object.assign(db, JSON.parse(e.newValue));
+  if (!$('#modal').open) render();
+});
+window.addEventListener('focus', () => guard(async () => { if (CLOUD && Store.user && !$('#modal').open) { await Store.load(); if (!$('#modal').open) render(); } }));
 window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0, 0); guard(async () => { if (CLOUD && Store.user) { await Store.load(); if (!$('#modal').open) render(); } }); });
 
 function loginScreen() {
