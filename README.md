@@ -53,4 +53,4 @@ Open a lead → **+ Add task** → choose date and time.
 
 ## Good to know
 - Data refreshes when you switch pages. If two people edit the same record at once, the last save wins.
-- Take a backup regularly (**Settings → Download backup**) and check your Supabase plan's limits and pause policy.
+- Take a backup regularly (**Settings → Download backup**) and check your Supabase plan's limits and pause policy
