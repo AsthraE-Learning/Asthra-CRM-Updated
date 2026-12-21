@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asthra E-Learning CRM</title>
+<style>
+:root{--brand:#3b2f8f;--brand2:#5b4bd1;--bg:#f4f4f9;--card:#fff;--text:#1d1b2e;--mut:#6b6880;--line:#e4e2ee;--ok:#137a4b;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--brand2);text-decoration:none}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.shell{display:flex;min-height:100vh}
+nav{width:210px;background:var(--brand);color:#fff;padding:14px 10px;flex:none}
+nav .logo{font-weight:700;font-size:16px;padding:4px 8px 16px}
+nav a{display:block;color:#dcd8ff;padding:9px 10px;border-radius:8px}
+nav a.on,nav a:hover{background:rgba(255,255,255,.15);color:#fff}
+main{flex:1;padding:20px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.cards .card{margin:0}
+.stat b{display:block;font-size:24px}.stat span,.mut{color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.two .card{margin:0 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);max-width:100%}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;display:inline-block;white-space:nowrap}
+.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.sm{padding:3px 8px;font-size:12px}
+.danger{color:var(--bad)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#eceaf8;font-size:12px;white-space:nowrap}
+.tag.Admitted{background:#dff3e8;color:var(--ok)}.tag.Lost{background:#fbe4e2;color:var(--bad)}
+.over{color:var(--bad);font-weight:600}
+.banner{background:#fff4d6;color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--brand2);min-width:2px}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,15,50,.5)}
+.dlg{padding:18px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.form .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.login{max-width:340px;margin:12vh auto;display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1b2e;color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:9;max-width:92vw}
+.menu{display:none}
+header{display:none}
+[hidden]{display:none!important}
+.print{display:none}
+.tap{cursor:pointer;text-align:left;font:inherit;color:inherit;white-space:normal}
+.tap:hover,.tap:focus-visible{border-color:var(--brand2)}
+.cards .card.tap{display:block}
+.bar.tap{width:100%;border:1px solid transparent;background:none;padding:3px 4px;margin:2px 0}
+.link{border:0;background:none;padding:0;color:var(--brand2);font-weight:700;min-height:0;white-space:normal;text-align:inherit}
+@media(max-width:760px){
+ .shell{display:block}
+ header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:3;background:var(--brand);color:#fff;padding:8px 12px;font-size:16px}
+ .menu{display:inline-block}
+ nav{display:none;width:auto;position:fixed;top:56px;left:0;right:0;z-index:3;max-height:calc(100vh - 56px);overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+ nav.open{display:block}nav .logo{display:none}nav a{padding:13px 12px}
+ main{padding:12px}
+ .two{grid-template-columns:1fr}
+ .cards{grid-template-columns:1fr 1fr;gap:8px}.cards .card{padding:10px}.stat b{font-size:19px;overflow-wrap:anywhere}
+ .form{grid-template-columns:1fr}
+ input,select,textarea{font-size:16px;min-height:42px}
+ .head .row,.card>.row{width:100%}
+ .card>.row>*,.card>.row>label input{width:100%}
+ button,.btn{min-height:40px}.sm{font-size:13px;padding:7px 12px}
+ .bar{grid-template-columns:100px 1fr auto}
+ table.stack thead{display:none}
+ table.stack,table.stack tbody{display:block}
+ table.stack tr{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+ table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}
+ table.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;font-size:12px}
+ table.stack td>div{min-width:0;overflow-wrap:anywhere}
+ table.stack td .row{justify-content:flex-end}
+}
+/* workspace layout */
+:root{--brand:#1f2f55;--brand2:#2d63d8;--bg:#eef1f8;--line:#e1e5ef}
+nav{width:230px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav a{display:flex;gap:12px;align-items:center}
+nav a.on{background:rgba(255,255,255,.14)}
+nav svg{width:19px;height:19px;fill:none;stroke:#8fb2ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{display:flex;gap:10px;align-items:center}.logo span{background:var(--brand2);border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
+.content{flex:1;min-width:0}
+header.top{display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:2;background:#fff;color:var(--text);padding:10px 20px;border-bottom:1px solid var(--line)}
+header.top h1{flex:1;font-weight:600}
+header.top input{width:min(340px,40vw);background:var(--bg)}
+.plus{color:var(--brand2);border-color:var(--brand2);font-size:20px;line-height:1;padding:6px 12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.toolbar .on{background:#dfe7fb;border-color:#c5d3f7}
+.spacer{flex:1}.views{display:inline-flex;gap:4px}
+.work{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start;scroll-margin-top:70px}
+.work.nofilter{grid-template-columns:minmax(0,1fr)}
+.filters{max-height:640px;overflow-y:auto;margin:0}
+.filters details{border-top:1px solid var(--line);padding:8px 0}
+.filters summary,.charts summary{cursor:pointer;font-weight:600}
+.filters label{display:flex;gap:8px;align-items:center;padding:4px 0}
+.grid{padding:0;overflow:hidden}
+.gridscroll{overflow:auto;max-height:600px}
+table.leads th{position:sticky;top:0;background:#fff;z-index:1;font-size:13px;color:var(--text)}
+table.leads td,table.leads th{padding:12px 10px}
+table.leads td{white-space:nowrap}table.leads td[data-l="Lead description"]{white-space:normal;min-width:220px}
+.row.nowrap,.row.nowrap .row{flex-wrap:nowrap}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:3px 14px 3px 8px;background:#fdeedc;color:#a85a00;clip-path:polygon(0 0,100% 0,85% 50%,100% 100%,0 100%)}
+.flag.Overdue{background:#fbe4e2;color:var(--bad)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.pad{padding:14px}button:disabled{opacity:.4;cursor:default}
+.chip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#dfe7fb;border-radius:8px;padding:7px 12px;margin-bottom:10px}
+.board{display:flex;gap:10px;overflow-x:auto;align-items:flex-start}
+.board section{flex:0 0 230px;background:#e4e8f3;border-radius:10px;padding:8px}
+.board h3,.mgroup h3{margin:0 0 6px;font-size:13px}
+.board article{background:#fff;border-radius:8px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.mgroup{margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;white-space:normal}
+.tile span{display:block;color:var(--mut);font-size:12px}.tile b{font-size:18px}
+.charts{margin:4px 0 12px}.charts .two{margin-top:10px}
+@media(max-width:760px){
+ nav{position:fixed;top:57px;height:auto;width:auto}
+ header.top{padding:8px 10px;gap:8px}header.top h1{display:none}header.top input{flex:1;width:auto;min-width:0}
+ header.top .menu{display:inline-block}
+ .work{grid-template-columns:minmax(0,1fr)}
+ .filters{max-height:320px}
+ .filters label input{width:auto;min-height:0}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile b{font-size:15px;overflow-wrap:anywhere}
+ .spacer{display:none}
+ .gridscroll{max-height:none}.grid{background:none;border:0}.grid .pad,.foot{background:#fff;border-radius:10px}
+ table.leads tr{background:#fff}
+ table.leads td{white-space:normal}table.leads td[data-l="Lead description"]{min-width:0}
+ table.stack td.pick,table.stack td.flagcell{display:inline-block;padding:2px 8px 2px 0}
+ table.stack td.pick::before,table.stack td.flagcell::before{content:none}
+ table.stack td.pick input{width:20px;height:20px;min-height:0}
+ .row.nowrap,.row.nowrap .row{flex-wrap:wrap}
+}
+.tag.stage0{background:#b06ee8;color:#111}
+.tag.stage1{background:#4486ea;color:#111}
+.tag.stage2{background:#f2dc2b;color:#111}
+.tag.stage3{background:#72ee3a;color:#111}
+.tag.stage4{background:#dd6f58;color:#111}
+.tag.stage5{background:#c46061;color:#111}
+.tag.stage6{background:#f23030;color:#111}
+.tag.stage7{background:#12734b;color:#e8fff3}
+.tag.stage8{background:#5b3187;color:#eedcff}
+.tag.stage9{background:#e9e9e9;color:#222}
+.leadhead h2{font-size:20px}
+dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px;margin:0 0 10px}dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+#remurl{flex:1;min-width:0}
+#alerts{position:fixed;right:12px;bottom:64px;z-index:10;display:flex;flex-direction:column;gap:8px;max-width:min(340px,92vw);max-height:70vh;overflow-y:auto}
+#alerts>div{background:#fff;border:2px solid var(--brand2);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media print{
+ body>*:not(.print){display:none!important}
+ .print{display:block;padding:24px;background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="app">Loading…</div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<script>
+// Leave both blank for DEMO mode (data stays in this browser only).
+// For shared staff use, paste your Supabase Project URL and anon/publishable key (see README.md).
+// NEVER put the service_role / secret key here: this file is public.
+window.CRM_CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: ""
+};
+</script>
+<script>
+// Data layer: browser storage (demo) or Supabase (shared).
+const TABLES = ['staff','courses','batches','leads','admissions','payments','activities','tasks'];
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const isoDay = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
+
+const cfg = window.CRM_CONFIG || {};
+const CLOUD = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+const db = Object.fromEntries(TABLES.map(t => [t, []]));
+const KEY = 'asthra-crm-v1';
+let sb = null;
+
+const STAGES = ['NEW LEAD','FOLLOW UP','DEMO FIXED','DEMO DONE','DNP','MDNP','Not Interested','Sale Done','After Long Time','Positive'];
+const WON = 'Sale Done', LOST = 'Not Interested';
+const OLD_STAGES = { 'New': 'NEW LEAD', 'Contacted': 'FOLLOW UP', 'Interested': 'Positive', 'Demo Scheduled': 'DEMO FIXED', 'Negotiation': 'FOLLOW UP', 'Admitted': WON, 'Lost': LOST };
+const COURSES = ['UI/UX Design','Data Analytics With AI','Cyber Security','Graphic Design','Full Stack Development','AI With Digital Marketing','AI Cloud & DevOps','Business Analytics with AI','Applied AI/ML','AI Engineer'];
+const OLD_SAMPLES = ['NEET Coaching','JEE Coaching','Spoken English'];
+const newCourse = (name, i) => ({ id: 'course-' + (i + 1), name, fee: 0, duration: '' });
+const newBatch = c => ({ id: 'batch-' + c.id, courseId: c.id, name: c.name + ' - Batch 1', timing: '', startDate: '', capacity: 30, faculty: '' });
+
+function seed() {
+  const c = COURSES.map(newCourse);
+  const s = [{ id: uid(), name: 'Admin (sample)', email: 'admin@example.com', role: 'admin' }, { id: uid(), name: 'Counsellor (sample)', email: 'counsellor@example.com', role: 'counsellor' }];
+  const L = (n, ph, i, source, stage, fu, desc) => ({ id: uid(), name: n, phone: ph, parentPhone: '', email: '', courseId: c[i].id, source, stage, description: desc, createdDate: addDays(-ph.slice(-1)), counsellor: s[1].name, followUp: fu });
+  const leads = [
+    L('Sample Student A', '0000000001', 0, 'Website', 'NEW LEAD', addDays(0), 'Asked about batch timings'),
+    L('Sample Student B', '0000000002', 1, 'Walk-in', 'FOLLOW UP', addDays(-1), 'Wants fee details'),
+    L('Sample Student C', '0000000003', 2, 'Instagram', 'DEMO FIXED', addDays(2), 'Demo class this week')
+  ];
+  return { staff: s, courses: c, batches: c.map(newBatch), leads, admissions: [], payments: [], activities: [], tasks: [] };
+}
+
+// Brings records saved by an earlier version up to date.
+function upgrade(data) {
+  data.tasks = data.tasks || [];
+  data.leads.forEach(l => l.stage = OLD_STAGES[l.stage] || l.stage);
+  if (data.version === 2) return;
+  COURSES.forEach((name, i) => {
+    if (data.courses.some(c => c.name === name)) return;
+    const c = newCourse(name, i); data.courses.push(c); data.batches.push(newBatch(c));
+  });
+  const first = data.courses.find(c => c.name === COURSES[0]).id;
+  data.courses.filter(c => OLD_SAMPLES.includes(c.name)).forEach(old => {
+    const used = data.admissions.some(a => a.courseId === old.id) || data.leads.some(l => l.courseId === old.id && !l.name.startsWith('Sample '));
+    if (used) return;
+    data.leads.forEach(l => { if (l.courseId === old.id) l.courseId = first; });
+    data.batches = data.batches.filter(b => b.courseId !== old.id);
+    data.courses = data.courses.filter(c => c !== old);
+  });
+}
+
+const Store = {
+  user: null,
+  persist() { localStorage.setItem(KEY, JSON.stringify(db)); },
+  async init() {
+    if (!CLOUD) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+      const data = saved || Object.assign(seed(), { version: 2 });
+      upgrade(data);
+      Object.assign(db, data, { version: 2 });
+      if (saved) this.persist();
+      this.user = { name: 'Demo Admin', role: 'admin' };
+      return true;
+    }
+    if (!sb) {
+      await new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+        s.onload = ok; s.onerror = () => no(new Error('Could not load Supabase library'));
+        document.head.appendChild(s);
+      });
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    }
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return false;
+    await this.load();
+    const email = data.session.user.email.toLowerCase();
+    this.user = db.staff.find(s => s.email.toLowerCase() === email);
+    if (!this.user) { await sb.auth.signOut(); throw new Error('This login is not on the staff list. Ask your admin.'); }
+    return true;
+  },
+  async load() {
+    if (!CLOUD) return;
+    await Promise.all(TABLES.map(async t => {
+      const rows = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from(t).select('id,data').order('id').range(from, from + 999);
+        if (error) throw error;
+        rows.push(...data.map(r => ({ ...r.data, id: r.id })));
+        if (data.length < 1000) break;
+      }
+      if (t === 'leads') rows.forEach(l => l.stage = OLD_STAGES[l.stage] || l.stage);
+      db[t] = rows;
+    }));
+  },
+  async login(email, password) {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  },
+  async logout() { await sb.auth.signOut(); },
+  async save(table, rec) {
+    const isNew = !rec.id;
+    const row = { ...rec, id: rec.id || uid() };
+    if (CLOUD) {
+      const { id, ...data } = row;
+      const q = isNew ? sb.from(table).insert({ id, data }) : sb.from(table).update({ data }).eq('id', id);
+      const { data: out, error } = await q.select('id,data');
+      if (error) throw error;
+      if (!out.length) throw new Error('You do not have permission for this change.');
+      Object.assign(row, out[0].data);
+    } else if (table === 'payments' && isNew) {
+      row.receiptNo = 'AEL-' + String(db.payments.reduce((m, p) => Math.max(m, +p.receiptNo.slice(4)), 0) + 1).padStart(5, '0');
+    }
+    const i = db[table].findIndex(r => r.id === row.id);
+    if (i < 0) db[table].push(row); else db[table][i] = row;
+    if (!CLOUD) this.persist();
+    return row;
+  },
+  async remove(table, id) {
+    if (CLOUD) {
+      const { data, error } = await sb.from(table).delete().eq('id', id).select('id');
+      if (error) throw error;
+      if (!data.length) throw new Error('Only an admin can delete.');
+    }
+    db[table] = db[table].filter(r => r.id !== id);
+    if (!CLOUD) this.persist();
+  }
+};
+</script>
+<script>
+// Full lead page, tasks and reminders.
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const taskTime = t => new Date(t.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+const taskState = t => t.done ? 'Done' : new Date(t.at) <= new Date() ? 'Due' : 'Upcoming';
+const openTasks = () => db.tasks.filter(t => !t.done).sort((a, b) => a.at.localeCompare(b.at));
+const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const taskText = t => { const l = find('leads', t.leadId) || {}; return `Task: ${t.title}\nWhen: ${taskTime(t)}\nLead: ${l.name || ''} (${l.phone || ''})\n${t.notes || ''}\n\n${location.href.split('#')[0]}#lead/${t.leadId}`; };
+
+function taskList(list, withLead) {
+  return table([...(withLead ? ['Lead'] : []), 'Task', 'Date & time', 'Assigned to', 'Status', 'Actions'], list.map(t => {
+    const l = find('leads', t.leadId), st = taskState(t);
+    return [...(withLead ? [l ? leadLink(l) : '—'] : []),
+      `<b>${esc(t.title)}</b>${t.notes ? `<br><span class="mut">${esc(t.notes)}</span>` : ''}`, esc(taskTime(t)), esc(t.assignee),
+      `<span class="tag ${st === 'Done' ? 'Admitted' : st === 'Due' ? 'Lost' : ''}">${st}</span>`,
+      `<div class="row">${t.done ? '' : btn('taskDone', t.id, '✓ Done', 'primary') + btn('gcal', t.id, 'Google Calendar') + btn('ics', t.id, 'Phone calendar')}${btn('editTask', t.id, 'Edit')}${btn('delTask', t.id, 'Delete', 'danger')}</div>`];
+  }), 'No tasks yet.');
+}
+
+function leadPage(id) {
+  const l = find('leads', id);
+  if (!l) return '<div class="card">This lead was not found. <a href="#Enquiries">Back to leads</a></div>';
+  const a = db.admissions.find(x => x.leadId === id);
+  const log = db.activities.filter(x => x.leadId === id).sort((x, y) => y.at.localeCompare(x.at));
+  const tasks = db.tasks.filter(t => t.leadId === id).sort((x, y) => (!!x.done - !!y.done) || x.at.localeCompare(y.at));
+  const info = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v || '—'}</dd>`).join('')}</dl>`;
+  return `<div class="toolbar"><button data-act="goBack">← Back</button><span class="spacer"></span>${btn('editLead', id, 'Edit lead')}${a ? '' : btn('admit', id, 'Admit', 'primary')}${can('admin') ? btn('delLead', id, 'Delete', 'danger') : ''}</div>
+    <div class="card leadhead"><h2>${esc(l.name)} ${stageTag(l.stage)}</h2>
+      <div class="row">${contact(l, id)}${btn('followup', id, 'Log follow-up')}${btn('addTask', id, '+ Add task', 'primary')}
+      <label class="mut">Lead stage <select data-stage="${esc(id)}">${STAGES.map(x => `<option ${x === l.stage ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div></div>
+    <div class="two"><div class="card"><h2>Lead details</h2>${info([['Phone', esc(l.phone)], ['Parent phone', l.parentPhone ? `<a href="tel:${esc(dial(l.parentPhone))}">${esc(l.parentPhone)}</a>` : ''], ['Email', esc(l.email)], ['Course', esc(courseLabel(l))],
+        ['Lead source', esc(l.source)], ['Lead created date', fmt(l.createdDate)], ['Counsellor', esc(l.counsellor || 'Unassigned')], ['Next follow-up', fmt(l.followUp)], ['Lead description', esc(l.description)]])}</div>
+      <div class="card"><h2>Admission & fees</h2>${a ? info([['Batch', esc(find('batches', a.batchId)?.name)], ['Admitted on', fmt(a.date)], ['Payment plan', esc(planText(a))], ['Total fee', money(a.netFee)], ['Paid', money(paid(a))], ['Balance', money(balance(a))], ['Next due', balance(a) > 0 ? fmt(nextDue(a)) : 'Fully paid']]) +
+        `<div class="row">${balance(a) > 0 && can('admin', 'accountant') ? btn('pay', a.id, 'Collect fee', 'primary') : ''}</div>` +
+        table(['Receipt', 'Date', 'Mode', 'Amount', ''], db.payments.filter(p => p.admissionId === a.id).map(p => [esc(p.receiptNo), fmt(p.date), esc(p.mode), money(p.amount), btn('receipt', p.id, 'Print')]), 'No payments yet.') : '<p class="mut">Not admitted yet.</p>'}</div></div>
+    <div class="card" style="margin-top:14px"><h2>Tasks</h2>${taskList(tasks)}</div>
+    <div class="card"><h2>History</h2>${log.length ? log.map(x => `<p><span class="mut">${esc(new Date(x.at).toLocaleString('en-IN'))} · ${esc(x.by)} · ${esc(x.type)}</span><br>${esc(x.note)}</p>`).join('') : '<p class="mut">No activity yet.</p>'}</div>`;
+}
+
+// Email reminders go through the Google Apps Script set up in Settings.
+async function emailReminder(t, cancel) {
+  const url = lsGet('asthra-reminder-url');
+  if (!url) return cancel ? '' : 'Saved. Email reminders are not set up yet (see Settings).';
+  const to = db.staff.find(s => s.name === t.assignee)?.email;
+  if (!cancel && !to) return 'Saved, but the assigned person has no email.';
+  try {
+    const l = find('leads', t.leadId) || {};
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify(cancel ? { id: t.id, cancel: true } : { id: t.id, to, at: t.at, subject: `Task: ${t.title} – ${l.name}`, body: taskText(t) }) });
+    const out = await res.json();
+    if (!out.ok) return 'Task saved, but email reminder failed: ' + out.error;
+    return cancel ? '' : 'Saved. Email reminder set for ' + to;
+  } catch (e) { return 'Task saved, but the email reminder service could not be reached.'; }
+}
+
+function taskForm(leadId, id) {
+  const t = find('tasks', id), when = t ? new Date(t.at) : new Date(Date.now() + 3600000);
+  const pad = n => String(n).padStart(2, '0');
+  const me = db.staff.some(s => s.name === Store.user.name) ? Store.user.name : find('leads', leadId || t.leadId)?.counsellor || db.staff[0]?.name;
+  formModal(t ? 'Edit task' : 'Add task', [['title', 'Task *'], ['date', 'Date *', 'date'], ['time', 'Time *', 'time'], ['assignee', 'Assign to *', 'select', db.staff.map(s => s.name)], ['notes', 'Notes', 'textarea']],
+    { title: t?.title || 'Call back', date: isoDay(when), time: `${pad(when.getHours())}:${pad(when.getMinutes())}`, assignee: t?.assignee || me, notes: t?.notes || '' }, async v => {
+      const at = new Date(`${v.date}T${v.time}`);
+      if (at <= new Date()) { toast('Choose a date and time in the future'); return false; }
+      askPermission();
+      const saved = await Store.save('tasks', { ...(t || { leadId, done: false }), title: v.title, at: at.toISOString(), assignee: v.assignee, notes: v.notes });
+      const msg = await emailReminder(saved);
+      setTimeout(() => toast(msg || 'Saved'), 0);
+    });
+}
+
+/* ---------- phone / desktop notifications (while the CRM is open) ---------- */
+let swReg = null;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(r => swReg = r).catch(() => {});
+function askPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
+function checkTasks() {
+  if (!Store.user) return;
+  const seen = new Set(JSON.parse(lsGet('asthra-notified') || '[]'));
+  for (const t of openTasks()) {
+    const key = t.id + t.at, mine = !CLOUD || t.assignee === Store.user.name;
+    if (!mine || seen.has(key) || new Date(t.at) > new Date()) continue;
+    const l = find('leads', t.leadId) || {}, title = 'Task due: ' + t.title, body = `${l.name || ''} ${l.phone || ''}`, url = location.href.split('#')[0] + '#lead/' + t.leadId;
+    showAlert(title, body, t.leadId);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      if (swReg) swReg.showNotification(title, { body, tag: key, data: url, vibrate: [200, 100, 200] });
+      else try { new Notification(title, { body, tag: key }).onclick = () => { window.focus(); location.hash = 'lead/' + t.leadId; }; } catch (e) {}
+    }
+    seen.add(key);
+  }
+  lsSet('asthra-notified', JSON.stringify([...seen].slice(-500)));
+}
+function showAlert(title, body, leadId) {
+  let box = $('#alerts');
+  if (!box) { box = document.createElement('div'); box.id = 'alerts'; document.body.appendChild(box); }
+  const el = document.createElement('div');
+  el.innerHTML = `<b>⏰ ${esc(title)}</b><br>${esc(body)}<div class="row"><a class="btn sm" href="#lead/${esc(leadId)}">Open lead</a><button class="sm">Dismiss</button></div>`;
+  el.querySelector('button').onclick = () => el.remove();
+  el.querySelector('a').onclick = () => el.remove();
+  box.appendChild(el);
+}
+setInterval(checkTasks, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkTasks(); });
+</script>
+<script>
+// STAGES, WON and LOST are defined in store.js
+const SOURCES = ['Walk-in','Phone call','Website','WhatsApp','Instagram','Facebook','Google Ads','Referral','Newspaper','Seminar / School visit','Other'];
+const INST = 'Asthra E-Learning';
+const PLANS = ['Full payment','Institute instalments','EMI through partner'];
+const PARTNERS = ['Bajaj Finserv','GrayQuest','Propelld','Eduvanz','Liquiloans','Bank / Credit card EMI','Other'];
+const TEMPLATES = {
+  'Enquiry thank-you': 'Dear {name}, thank you for your enquiry about {course} at {inst}. Our counsellor {counsellor} will guide you.',
+  'Follow-up': 'Dear {name}, this is {inst} following up on your interest in {course}. When is a good time to talk?',
+  'Demo class': 'Dear {name}, you are invited to a demo class for {course} at {inst}. Please reply to confirm.',
+  'Admission confirmed': 'Dear {name}, your admission to {course} at {inst} is confirmed. Welcome!',
+  'Fee reminder': 'Dear {name}, a fee balance of {balance} is pending for {course} at {inst}. Kindly pay at the earliest.'
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const fmt = d => d ? d.split('-').reverse().join('-') : '—';
+const find = (t, id) => db[t].find(r => r.id === id);
+const courseName = id => find('courses', id)?.name || '—';
+const can = (...roles) => roles.includes(Store.user.role);
+const digits = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '0') d = d.slice(1); return d.length === 10 ? '91' + d : d; };
+const dial = p => String(p || '').replace(/[^\d+]/g, '');
+const paid = a => db.payments.filter(p => p.admissionId === a.id).reduce((s, p) => s + +p.amount, 0);
+const balance = a => a.netFee - paid(a);
+const overdue = a => Math.max(0, a.schedule.filter(i => i.due < isoDay()).reduce((s, i) => s + i.amount, 0) - paid(a));
+const nextDue = a => { let p = paid(a); for (const i of a.schedule) { if (p >= i.amount) p -= i.amount; else return i.due; } return ''; };
+const planOf = a => a.plan || (a.schedule.length > 1 ? PLANS[1] : PLANS[0]);
+const planText = a => planOf(a) === PLANS[2] ? 'EMI – ' + (a.partner || 'partner not set') : planOf(a);
+const monthName = m => new Date(m + '-01T00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+// Every instalment of every student, with receipts applied to the oldest dues first.
+const instalments = () => db.admissions.flatMap(a => { let left = paid(a); return a.schedule.map((i, n) => {
+  const got = Math.min(left, i.amount); left -= got;
+  return { a, no: `${n + 1}/${a.schedule.length}`, due: i.due, amount: i.amount, got, pending: i.amount - got };
+}); });
+const sum = (list, f) => list.reduce((s, x) => s + +f(x), 0);
+const rep = { month: '', plan: '' };
+const planMatch = a => !rep.plan || planOf(a) === rep.plan || a.partner === rep.plan;
+const scheduleRows = () => instalments().filter(i => planMatch(i.a) && (!rep.month || i.due.startsWith(rep.month))).sort((x, y) => x.due.localeCompare(y.due));
+const statusTag = i => !i.pending ? '<span class="tag Admitted">Paid</span>' : i.due < isoDay() ? '<span class="tag Lost">Overdue</span>' : `<span class="tag">${i.got ? 'Part paid' : i.due === isoDay() ? 'Due today' : 'Upcoming'}</span>`;
+const openLeads = () => db.leads.filter(l => ![WON, LOST].includes(l.stage));
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4000); }
+async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e.message || 'Something went wrong'); } }
+
+/* ---------- generic modal form ---------- */
+function field([name, label, type = 'text', opts], v) {
+  const req = /\*$/.test(label) ? 'required' : '';
+  const cls = type === 'textarea' ? 'class="full"' : '';
+  let input;
+  if (type === 'select') input = `<select name="${name}" ${req}>${opts.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v ?? '') ? 'selected' : ''}>${esc(txt)}</option>`; }).join('')}</select>`;
+  else if (type === 'textarea') input = `<textarea name="${name}" rows="3" ${req}>${esc(v)}</textarea>`;
+  else input = `<input name="${name}" type="${type}" value="${esc(v)}" ${req} ${type === 'number' ? 'min="0" step="1"' : ''}>`;
+  return `<label ${cls}>${esc(label)}${input}</label>`;
+}
+function openModal(html) { const m = $('#modal'); m.innerHTML = `<div class="dlg">${html}</div>`; if (!m.open) m.showModal(); }
+const closeModal = () => $('#modal').close();
+function formModal(title, fields, values, onSave) {
+  openModal(`<h2>${esc(title)}</h2><form id="f"><div class="form">${fields.map(f => field(f, values[f[0]])).join('')}</div>
+    <div class="actions"><button type="button" data-act="close">Cancel</button><button class="primary">Save</button></div></form>`);
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const btn = $('#f .primary'); btn.disabled = true;
+    guard(async () => { if (await onSave(Object.fromEntries(new FormData(e.target))) !== false) { closeModal(); render(); toast('Saved'); } }).finally(() => btn.disabled = false);
+  };
+}
+
+/* ---------- tables ---------- */
+function table(cols, rows, empty = 'Nothing here yet.') {
+  if (!rows.length) return `<p class="mut">${empty}</p>`;
+  return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td data-l="${cols[i]}"><div>${v}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const btn = (act, id, text, cls = '') => `<button class="sm ${cls}" data-act="${act}" data-id="${esc(id)}">${text}</button>`;
+const contact = (l, id, kind = 'lead') => `<div class="row">
+  <a class="btn sm" href="tel:${esc(dial(l.phone))}" title="Call (opens Phone Link on Windows, dialer on mobile)">📞 Call</a>
+  <button class="sm" data-act="msg" data-id="${esc(id)}" data-kind="${kind}">💬 Message</button></div>`;
+const stageTag = s => `<span class="tag stage${STAGES.indexOf(s)}">${esc(s)}</span>`;
+const head = (title, right = '') => `<div class="head"><h1>${title}</h1><div class="row">${right}</div></div>`;
+const bars = (pairs, f = v => v) => { const max = Math.max(1, ...pairs.map(p => p[1])); return pairs.length ? pairs.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><div><i style="width:${v / max * 100}%"></i></div><b>${f(v)}</b></div>`).join('') : '<p class="mut">No data.</p>'; };
+const stats = list => `<div class="cards">${list.map(([k, v]) => `<div class="card stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+
+/* ---------- pages ---------- */
+let drills = [];
+const drill = (label, list) => drills.push({ label, ids: new Set(list.map(l => l.id)) }) - 1;
+const leadLink = l => `<button class="link" data-act="view" data-id="${esc(l.id)}">${esc(l.name)}</button>`;
+const filters = { q: '', stage: [], source: [], course: [], counsellor: [], follow: [], from: '', to: '', preset: null };
+const range = { from: '', to: '' };
+const ui = { view: 'list', sort: 'new', page: 1, filterOpen: window.innerWidth > 1000, selected: new Set(), fuCounsellor: '' };
+const PER_PAGE = 10;
+const sel = (id, label, list, v) => `<select data-filter="${id}" aria-label="${label}"><option value="">${label}</option>${list.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+const isOpen = l => ![WON, LOST].includes(l.stage);
+const followState = l => !isOpen(l) ? '' : !l.followUp ? 'No date' : l.followUp < isoDay() ? 'Overdue' : l.followUp === isoDay() ? 'Today' : 'Upcoming';
+const courseLabel = l => find('courses', l.courseId)?.name || 'Not decided';
+const SORTS = {
+  new: ['Newest first', (a, b) => b.createdDate.localeCompare(a.createdDate)],
+  old: ['Oldest first', (a, b) => a.createdDate.localeCompare(b.createdDate)],
+  name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
+  follow: ['Follow-up date', (a, b) => (a.followUp || '9999').localeCompare(b.followUp || '9999')]
+};
+const FILTER_KEYS = { stage: l => l.stage, source: l => l.source, course: courseLabel, counsellor: l => l.counsellor || 'Unassigned', follow: followState };
+
+function filteredLeads() {
+  const q = filters.q.toLowerCase();
+  return db.leads.filter(l =>
+    (!filters.preset || filters.preset.ids.has(l.id)) &&
+    (!q || `${l.name} ${l.phone} ${l.email} ${l.description}`.toLowerCase().includes(q)) &&
+    Object.entries(FILTER_KEYS).every(([k, get]) => !filters[k].length || filters[k].includes(get(l))) &&
+    (!filters.from || l.createdDate >= filters.from) && (!filters.to || l.createdDate <= filters.to)
+  ).sort(SORTS[ui.sort][1]);
+}
+const feeDue = l => { const a = db.admissions.find(x => x.leadId === l.id); return a ? money(balance(a)) : '—'; };
+
+function leadRows() {
+  const list = filteredLeads(), pagesN = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  ui.page = Math.min(ui.page, pagesN);
+  const chip = filters.preset ? `<div class="chip">Showing <b>${esc(filters.preset.label)}</b><button class="sm" data-act="showAll">✕ Clear</button></div>` : '';
+  if (ui.view === 'board') return chip + `<div class="board">${STAGES.map(st => { const x = list.filter(l => l.stage === st); return `<section><h3>${st} <span class="mut">${x.length}</span></h3>${x.map(l => `<article>${leadLink(l)}<span>${esc(courseLabel(l))}</span><span class="mut">${esc(l.phone)}</span>${contact(l, l.id)}</article>`).join('')}</section>`; }).join('')}</div>`;
+  const rows = list.slice((ui.page - 1) * PER_PAGE, ui.page * PER_PAGE);
+  const cols = ['Lead name','Course','Phone','Email','Lead stage','Lead source','Next follow-up','Counsellor','Fee balance','Created date','Lead description','Contact'];
+  const cells = l => [leadLink(l), esc(courseLabel(l)), esc(l.phone), esc(l.email || '—'), stageTag(l.stage), esc(l.source),
+    `<span class="${followState(l) === 'Overdue' ? 'over' : ''}">${fmt(l.followUp)}</span>`, esc(l.counsellor || 'Unassigned'), feeDue(l), fmt(l.createdDate), esc(l.description),
+    `<div class="row nowrap">${contact(l, l.id)}${btn('editLead', l.id, 'Edit')}</div>`];
+  const flag = l => ['Today','Overdue'].includes(followState(l)) ? `<span class="flag ${followState(l)}">${followState(l)}</span>` : '';
+  const all = rows.length && rows.every(l => ui.selected.has(l.id));
+  const bulk = ui.selected.size ? `<div class="chip"><b>${ui.selected.size}</b> selected<button class="sm" data-act="bulkEdit">Change stage / counsellor</button><button class="sm" data-act="exportSelected">Export</button><button class="sm" data-act="clearSel">✕ Clear</button></div>` : '';
+  return chip + bulk + `<div class="grid card">
+    <div class="gridscroll">${rows.length ? `<table class="stack leads"><thead><tr><th><input type="checkbox" data-selall ${all ? 'checked' : ''} aria-label="Select page"></th><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(l => `<tr><td class="pick"><input type="checkbox" data-sel="${esc(l.id)}" ${ui.selected.has(l.id) ? 'checked' : ''} aria-label="Select ${esc(l.name)}"></td><td class="flagcell">${flag(l)}</td>${cells(l).map((v, i) => `<td data-l="${cols[i]}"><div>${v}</div></td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="mut pad">No leads match.</p>'}</div>
+    <div class="foot"><span>Total records <b>${list.length}</b></span><span class="row"><button class="sm" data-act="page" data-id="-1" ${ui.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>${list.length ? (ui.page - 1) * PER_PAGE + 1 : 0} to ${Math.min(ui.page * PER_PAGE, list.length)}<button class="sm" data-act="page" data-id="1" ${ui.page === pagesN ? 'disabled' : ''} aria-label="Next page">›</button></span></div></div>`;
+}
+
+function filterPanel() {
+  const uniq = list => [...new Set(list)];
+  const group = (key, title, options) => `<details ${['stage','follow'].includes(key) || filters[key].length ? 'open' : ''}><summary>${title}</summary>${options.map(o => `<label><input type="checkbox" data-f="${key}" value="${esc(o)}" ${filters[key].includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</details>`;
+  return `<aside class="card filters"><h2>Filter leads by</h2>
+    ${group('follow', 'Follow-up', ['Today','Overdue','Upcoming','No date'])}
+    ${group('stage', 'Lead stage', STAGES)}
+    ${group('source', 'Lead source', SOURCES)}
+    ${group('course', 'Course', uniq([...db.courses.map(c => c.name), 'Not decided']))}
+    ${group('counsellor', 'Counsellor', uniq([...db.staff.map(s => s.name), ...db.leads.map(l => l.counsellor || 'Unassigned')]))}
+    <details ${filters.from || filters.to ? 'open' : ''}><summary>Created date</summary><label>From <input type="date" data-filter="from" value="${filters.from}"></label><label>To <input type="date" data-filter="to" value="${filters.to}"></label></details>
+    <button class="sm" data-act="resetFilters">Reset filters</button></aside>`;
+}
+
+function workspace() {
+  const view = (id, label) => `<button class="${ui.view === id ? 'on' : ''}" data-act="setView" data-id="${id}">${label}</button>`;
+  return `<div class="toolbar"><button class="${ui.filterOpen ? 'on' : ''}" data-act="toggleFilter">⏷ Filter</button>
+    <select data-sort aria-label="Sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${ui.sort === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
+    <span class="views">${view('list', '☰ List')}${view('board', '▥ Board')}</span><button data-act="refresh" aria-label="Refresh">↻</button>
+    <span class="spacer"></span><button data-act="importCsv">Import</button><button data-act="exportLeads">Export</button><button class="primary" data-act="addLead">Create Lead</button></div>
+    <div class="work ${ui.filterOpen ? '' : 'nofilter'}" id="leads">${ui.filterOpen ? filterPanel() : ''}<div id="leadlist">${leadRows()}</div></div>`;
+}
+
+// Compact clickable metrics and breakdowns; each one filters the lead table.
+function metrics() {
+  drills = [];
+  const t = isoDay(), month = t.slice(0, 7), L = db.leads, A = db.admissions, open = openLeads();
+  const ofAdm = list => L.filter(l => list.some(a => a.leadId === l.id));
+  const paidLeads = list => ofAdm(A.filter(a => list.some(p => p.admissionId === a.id)));
+  const won = L.filter(l => l.stage === WON), monthPay = db.payments.filter(p => p.date.startsWith(month)), todayPay = db.payments.filter(p => p.date === t);
+  const emi = A.filter(a => planOf(a) === PLANS[2]);
+  const tile = ([label, value, list]) => `<button class="tile tap" data-act="drill" data-id="${drill(label, list)}"><span>${label}</span><b>${value}</b></button>`;
+  const count = (label, list) => [label, list.length, list];
+  const group = (title, tiles) => `<div class="mgroup"><h3>${title}</h3><div class="tiles">${tiles.map(tile).join('')}</div></div>`;
+  const chart = (title, rows) => { const max = Math.max(1, ...rows.map(r => r[1].length));
+    return `<div class="card"><h2>${title}</h2>${rows.length ? rows.map(([k, list, v]) => `<button class="bar tap" data-act="drill" data-id="${drill(title + ': ' + k, list)}"><span>${esc(k)}</span><div><i style="width:${list.length / max * 100}%"></i></div><b>${v ?? list.length}</b></button>`).join('') : '<p class="mut">No data yet.</p>'}</div>`; };
+  const by = (list, key) => [...new Set(list.map(key))].map(k => [k, list.filter(x => key(x) === k)]);
+  return group('Leads', [count('Total enquiries', L), count('New today', L.filter(l => l.createdDate === t)), count('New this month', L.filter(l => l.createdDate.startsWith(month))),
+      count('Open leads', open), count('Sale Done', won), count('Not Interested', L.filter(l => l.stage === LOST)), ['Conversion rate', (L.length ? Math.round(won.length / L.length * 100) : 0) + '%', won]]) +
+    group('Follow-ups', [count('Overdue', open.filter(l => followState(l) === 'Overdue')), count('Due today', open.filter(l => followState(l) === 'Today')), count('Upcoming', open.filter(l => followState(l) === 'Upcoming')), count('No date set', open.filter(l => !l.followUp))]) +
+    group('Fees', [['Admissions', A.length, ofAdm(A)], ['Total billed', money(sum(A, a => a.netFee)), ofAdm(A)], ['Total collected', money(sum(db.payments, p => p.amount)), paidLeads(db.payments)],
+      ['Collected today', money(sum(todayPay, p => p.amount)), paidLeads(todayPay)], ['Collected this month', money(sum(monthPay, p => p.amount)), paidLeads(monthPay)],
+      ['Outstanding', money(sum(A, balance)), ofAdm(A.filter(a => balance(a) > 0))], ['Overdue fees', money(sum(A, overdue)), ofAdm(A.filter(a => overdue(a) > 0))], ['EMI students', emi.length, ofAdm(emi)]]) +
+    `<details class="charts" ${ui.charts ? 'open' : ''}><summary>Charts: stage, source, course, counsellor, batch, EMI partner</summary><div class="two">
+      ${chart('Lead stage', STAGES.map(x => [x, L.filter(l => l.stage === x)]))}${chart('Lead source', by(L, l => l.source))}${chart('Course', by(L, courseLabel))}${chart('Counsellor', by(L, l => l.counsellor || 'Unassigned'))}
+      ${chart('Batch seats', db.batches.map(x => { const list = ofAdm(A.filter(a => a.batchId === x.id)); return [x.name, list, `${list.length} / ${x.capacity}`]; }))}
+      ${chart('EMI partner', by(emi, a => a.partner || 'Not set').map(([k, list]) => [k, ofAdm(list)]))}</div></details>`;
+}
+
+const pages = {
+  Dashboard: () => metrics() + workspace(),
+  Enquiries: () => workspace(),
+  Tasks: () => head('Tasks') + `<div class="card">${taskList(openTasks(), true)}</div>`,
+  'Follow-ups'() {
+    const t = isoDay(), mine = openLeads().filter(l => !ui.fuCounsellor || l.counsellor === ui.fuCounsellor);
+    const block = (title, list) => `<div class="card"><h2>${title} (${list.length})</h2>${table(['Lead','Phone','Stage','Counsellor','Date','Action'],
+      list.sort((a, b) => (a.followUp || '').localeCompare(b.followUp || '')).map(l => [esc(l.name), esc(l.phone), stageTag(l.stage), esc(l.counsellor), fmt(l.followUp), `<div class="row">${contact(l, l.id)}${btn('followup', l.id, 'Log follow-up')}</div>`]))}</div>`;
+    return head('Counsellor follow-ups', sel('fuCounsellor','All counsellors',db.staff.map(s => s.name),ui.fuCounsellor)) +
+      block('Overdue', mine.filter(l => l.followUp && l.followUp < t)) + block('Today', mine.filter(l => l.followUp === t)) +
+      block('Upcoming', mine.filter(l => l.followUp > t)) + block('No date set', mine.filter(l => !l.followUp));
+  },
+  Admissions() {
+    return head('Admission management', `<button class="primary" data-act="admit">+ New admission</button>`) +
+      `<div class="card">${table(['Student','Course','Batch','Admitted on','Payment plan','Net fee','Balance','Contact'],
+        db.admissions.map(a => [`<b>${esc(a.name)}</b><br><span class="mut">${esc(a.phone)}</span>`, esc(courseName(a.courseId)), esc(find('batches', a.batchId)?.name), fmt(a.date), esc(planText(a)), money(a.netFee), money(balance(a)), contact(a, a.id, 'adm') + (can('admin') ? btn('editPlan', a.id, 'Edit plan') + btn('delAdm', a.id, 'Cancel admission', 'danger') : '')]),
+        'No admissions yet. Use “New admission” or “Admit” on an enquiry.')}</div>`;
+  },
+  Fees() {
+    const od = db.admissions.reduce((s, a) => s + overdue(a), 0);
+    return head('Fees management', `<button data-act="exportDues">Export dues CSV</button>`) +
+      stats([['Total billed', money(db.admissions.reduce((s, a) => s + a.netFee, 0))], ['Collected', money(db.payments.reduce((s, p) => s + +p.amount, 0))], ['Outstanding', money(db.admissions.reduce((s, a) => s + balance(a), 0))], ['Overdue', money(od)]]) +
+      `<div class="card"><h2>Student accounts</h2>${table(['Student','Plan','Net fee','Paid','Balance','Next due','Actions'], db.admissions.map(a => [
+        esc(a.name), esc(planText(a)), money(a.netFee), money(paid(a)), money(balance(a)),
+        balance(a) > 0 ? `<span class="${overdue(a) ? 'over' : ''}">${fmt(nextDue(a))}</span>` : 'Paid',
+        `<div class="row">${balance(a) > 0 && can('admin','accountant') ? btn('pay', a.id, 'Collect fee', 'primary') : ''}<button class="sm" data-act="msg" data-kind="adm" data-id="${a.id}">Remind</button></div>`]))}</div>
+      <div class="card"><h2>Receipts</h2>${table(['Receipt','Date','Student','Mode','Amount',''], [...db.payments].sort((a, b) => b.receiptNo.localeCompare(a.receiptNo)).map(p => [esc(p.receiptNo), fmt(p.date), esc(find('admissions', p.admissionId)?.name), esc(p.mode), money(p.amount), btn('receipt', p.id, 'Print') + (can('admin') ? ' ' + btn('delPay', p.id, 'Delete', 'danger') : '')]))}</div>`;
+  },
+  'Fee Report'() {
+    const all = instalments().filter(i => planMatch(i.a));
+    const months = [...new Set(all.map(i => i.due.slice(0, 7)))].sort();
+    const receipts = m => sum(db.payments.filter(p => { const a = find('admissions', p.admissionId); return a && planMatch(a) && p.date.startsWith(m); }), p => p.amount);
+    const rows = scheduleRows();
+    const partners = [...new Set(db.admissions.filter(a => planOf(a) === PLANS[2]).map(a => a.partner || 'Not set'))].sort();
+    const used = [...new Set(db.admissions.map(a => a.partner).filter(Boolean))].sort();
+    return head('Monthly fee report', `<label class="mut">Month <input type="month" data-rep="month" value="${rep.month}"></label>
+      <select data-rep="plan" aria-label="Payment plan"><option value="">All payment plans</option>${[...PLANS, ...used].map(o => `<option ${o === rep.plan ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <button data-act="exportSchedule">Export CSV</button>`) +
+      stats([['Scheduled', money(sum(rows, i => i.amount))], ['Paid against schedule', money(sum(rows, i => i.got))], ['Pending', money(sum(rows, i => i.pending))], ['Overdue', money(sum(rows.filter(i => i.due < isoDay()), i => i.pending))]]) +
+      `<div class="card"><h2>Month-wise summary</h2>${table(['Month','Instalments','Scheduled','Paid against it','Pending','Received in month'], months.filter(m => !rep.month || m === rep.month).map(m => {
+        const x = all.filter(i => i.due.startsWith(m));
+        return [monthName(m), x.length, money(sum(x, i => i.amount)), money(sum(x, i => i.got)), money(sum(x, i => i.pending)), money(receipts(m))];
+      }), 'No instalments scheduled.')}</div>
+      <div class="card"><h2>Instalment schedule${rep.month ? ' – ' + monthName(rep.month) : ''}</h2>${table(['Due date','Student','Course','Plan / EMI partner','No.','Amount','Paid','Pending','Status',''], rows.map(i => [
+        fmt(i.due), `<b>${esc(i.a.name)}</b><br><span class="mut">${esc(i.a.phone)}</span>`, esc(courseName(i.a.courseId)), esc(planText(i.a)), i.no, money(i.amount), money(i.got), money(i.pending), statusTag(i),
+        i.pending ? `<div class="row">${can('admin','accountant') ? btn('pay', i.a.id, 'Collect', 'primary') : ''}<button class="sm" data-act="msg" data-kind="adm" data-id="${i.a.id}">Remind</button></div>` : '']), 'Nothing scheduled for this selection.')}</div>
+      <div class="card"><h2>EMI partner summary</h2>${table(['EMI partner','Students','Total fee','Received','Balance'], partners.map(n => {
+        const x = db.admissions.filter(a => planOf(a) === PLANS[2] && (a.partner || 'Not set') === n);
+        return [esc(n), x.length, money(sum(x, a => a.netFee)), money(sum(x, paid)), money(sum(x, balance))];
+      }), 'No EMI admissions yet.')}</div>`;
+  },
+  'Courses & Batches'() {
+    const admin = can('admin');
+    return head('Courses & batches', admin ? `<button data-act="course">+ Course</button><button class="primary" data-act="batch">+ Batch</button>` : '') +
+      `<div class="card"><h2>Courses</h2>${table(['Course','Duration','Fee',''], db.courses.map(c => [esc(c.name), esc(c.duration), money(c.fee), admin ? btn('course', c.id, 'Edit') + ' ' + btn('delCourse', c.id, 'Delete', 'danger') : '']))}</div>
+      <div class="card"><h2>Batches</h2>${table(['Batch','Course','Timing','Starts','Faculty','Seats filled',''], db.batches.map(b => [esc(b.name), esc(courseName(b.courseId)), esc(b.timing), fmt(b.startDate), esc(b.faculty), `${db.admissions.filter(a => a.batchId === b.id).length} / ${b.capacity}`, admin ? btn('batch', b.id, 'Edit') + ' ' + btn('delBatch', b.id, 'Delete', 'danger') : '']))}</div>`;
+  },
+  Reports() {
+    const inR = d => (!range.from || d >= range.from) && (!range.to || d <= range.to);
+    const L = db.leads.filter(l => inR(l.createdDate)), P = db.payments.filter(p => inR(p.date));
+    const won = L.filter(l => l.stage === WON).length;
+    const group = (arr, key, val = () => 1) => Object.entries(arr.reduce((m, x) => { const k = key(x) || '—'; m[k] = (m[k] || 0) + val(x); return m; }, {})).sort((a, b) => b[1] - a[1]);
+    const perf = group(L, l => l.counsellor).map(([n, total]) => { const w = L.filter(l => (l.counsellor || '—') === n && l.stage === WON).length; return [esc(n), total, w, Math.round(w / total * 100) + '%']; });
+    return head('Reports & analytics', `<label class="mut">From <input type="date" data-range="from" value="${range.from}"></label><label class="mut">To <input type="date" data-range="to" value="${range.to}"></label>`) +
+      stats([['Enquiries', L.length], ['Converted', won], ['Conversion rate', (L.length ? Math.round(won / L.length * 100) : 0) + '%'], ['Fees collected', money(P.reduce((s, p) => s + +p.amount, 0))]]) +
+      `<div class="two"><div class="card"><h2>Lead sources</h2>${bars(group(L, l => l.source))}</div><div class="card"><h2>Lead stages</h2>${bars(group(L, l => l.stage))}</div>
+      <div class="card"><h2>Course demand</h2>${bars(group(L, l => courseName(l.courseId)))}</div><div class="card"><h2>Monthly collection</h2>${bars(group(P, p => p.date.slice(0, 7), p => +p.amount).sort(), money)}</div></div>
+      <div class="card" style="margin-top:14px"><h2>Counsellor performance</h2>${table(['Counsellor','Enquiries','Sale Done','Conversion'], perf)}</div>`;
+  },
+  Settings() {
+    const admin = can('admin');
+    return head('Staff & settings', admin ? `<button class="primary" data-act="staff">+ Staff member</button>` : '') +
+      (CLOUD ? `<div class="banner">To give someone access: create their login in Supabase → Authentication → Users, then add the same email here.</div>` : '') +
+      `<div class="card">${table(['Name','Email','Role',''], db.staff.map(s => [esc(s.name), esc(s.email), esc(s.role), admin ? btn('staff', s.id, 'Edit') + ' ' + btn('delStaff', s.id, 'Remove', 'danger') : '']))}</div>` +
+      `<div class="card"><h2>Reminders on this device</h2><p>Phone / desktop notifications: <b>${'Notification' in window ? Notification.permission === 'granted' ? 'On' : 'Off' : 'Not supported here'}</b> <button class="sm" data-act="enableNotify">Turn on</button></p>
+      <p class="mut">Email reminders: paste your Google Apps Script web app URL (see README).</p><div class="row"><input id="remurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(lsGet('asthra-reminder-url'))}"><button data-act="saveReminderUrl">Save</button></div></div>` +
+      (admin ? `<div class="card"><h2>Data</h2><div class="row"><button data-act="backup">Download backup</button>${CLOUD ? '' : '<button data-act="restore">Restore backup</button><button class="danger" data-act="reset">Clear all sample data</button>'}</div></div>` : '');
+  }
+};
+
+/* ---------- actions ---------- */
+const leadFields = () => [
+  ['name','Student name *'], ['phone','Phone *','tel'], ['parentPhone','Parent phone','tel'], ['email','Email','email'],
+  ['courseId','Course','select',[['','Not decided'], ...db.courses.map(c => [c.id, c.name])]],
+  ['source','Lead source *','select',SOURCES], ['stage','Lead stage *','select',STAGES],
+  ['createdDate','Lead created date *','date'], ['counsellor','Counsellor','select',[['','Unassigned'], ...db.staff.map(s => s.name)]],
+  ['followUp','Next follow-up','date'], ['description','Lead description','textarea']
+];
+function editLead(id) {
+  const l = find('leads', id) || { stage: STAGES[0], source: 'Walk-in', createdDate: isoDay(), followUp: addDays(1), counsellor: Store.user.role === 'counsellor' ? Store.user.name : '' };
+  formModal(id ? 'Edit enquiry' : 'New enquiry', leadFields(), l, async v => {
+    const d = digits(v.phone);
+    if (d.length < 10) { toast('Enter a valid phone number'); return false; }
+    const dup = db.leads.find(x => x.id !== l.id && digits(x.phone) === d);
+    if (dup && !confirm(`${dup.name} already has this phone number. Save anyway?`)) return false;
+    await Store.save('leads', { ...l, ...v });
+  });
+}
+const logActivity = (leadId, type, note) => Store.save('activities', { leadId, type, note, at: new Date().toISOString(), by: Store.user.name });
+function followup(id) {
+  const l = find('leads', id);
+  formModal('Follow-up: ' + l.name, [['type','Type','select',['Call','WhatsApp','SMS','Email','Visit','Demo class']], ['stage','Lead stage','select',STAGES], ['followUp','Next follow-up','date'], ['note','What happened? *','textarea']],
+    { type: 'Call', stage: l.stage, followUp: addDays(2) }, async v => {
+      await logActivity(id, v.type, v.note);
+      await Store.save('leads', { ...l, stage: v.stage, followUp: [WON, LOST].includes(v.stage) ? '' : v.followUp });
+    });
+}
+function admit(leadId) {
+  const l = find('leads', leadId) || {};
+  if (!db.batches.length) return toast('Add a course and batch first');
+  const b = db.batches.find(x => x.courseId === l.courseId) || db.batches[0];
+  formModal('New admission', [['name','Student name *'], ['phone','Phone *','tel'], ['email','Email','email'],
+    ['batchId','Batch (course) *','select', db.batches.map(x => [x.id, `${x.name} — ${courseName(x.courseId)} (${money(find('courses', x.courseId)?.fee)})`])],
+    ['date','Admission date *','date'], ['discount','Discount (₹)','number'], ['plan','Payment plan *','select',PLANS], ['partner','EMI partner','select',['', ...PARTNERS]], ['partnerOther','Partner name (if Other)'], ['count','Number of monthly instalments *','number'], ['firstDue','First instalment due *','date']],
+    { ...l, batchId: b.id, date: isoDay(), plan: PLANS[0], partner: '', discount: 0, count: 1, firstDue: isoDay() }, async v => {
+      const batch = find('batches', v.batchId), course = find('courses', batch.courseId);
+      if (!(course.fee > 0)) { toast(`Set the fee for ${course.name} first (Courses & Batches)`); return false; }
+      const net = course.fee - Number(v.discount || 0), n = v.plan === PLANS[0] ? 1 : Number(v.count);
+      const partner = partnerFrom(v); if (partner === null) return false;
+      if (net < 0) { toast('Discount is larger than the course fee'); return false; }
+      if (!Number.isInteger(n) || n < 1 || n > 24) { toast('Instalments must be 1–24'); return false; }
+      if (db.admissions.filter(a => a.batchId === batch.id).length >= batch.capacity) { toast('This batch is full'); return false; }
+      const [y, m, d] = v.firstDue.split('-').map(Number);
+      const schedule = Array.from({ length: n }, (_, i) => ({
+        due: isoDay(new Date(y, m - 1 + i, Math.min(d, new Date(y, m + i, 0).getDate()))),
+        amount: Math.floor(net / n) + (i === n - 1 ? net % n : 0) }));
+      const lead = leadId ? l : await Store.save('leads', { name: v.name, phone: v.phone, email: v.email, courseId: course.id, source: 'Walk-in', stage: STAGES[0], createdDate: v.date, counsellor: '', followUp: '', description: 'Direct admission' });
+      await Store.save('admissions', { leadId: lead.id, name: v.name, phone: v.phone, email: v.email, courseId: course.id, batchId: batch.id, date: v.date, discount: Number(v.discount || 0), netFee: net, schedule, plan: v.plan, partner });
+      await Store.save('leads', { ...lead, stage: WON, followUp: '', courseId: course.id });
+      await logActivity(lead.id, 'Admission', 'Admitted to ' + batch.name);
+    });
+  planFields();
+}
+function partnerFrom(v) {
+  if (v.plan !== PLANS[2]) return '';
+  const name = v.partner === 'Other' ? v.partnerOther.trim() : v.partner;
+  if (!name) { toast('Choose the EMI partner'); return null; }
+  return name;
+}
+// Show only the fields that apply to the chosen payment plan.
+function planFields() {
+  const f = $('#f'); if (!f?.elements.plan) return;
+  const show = () => {
+    const el = f.elements, emi = el.plan.value === PLANS[2];
+    el.partner.closest('label').hidden = !emi;
+    el.partnerOther.closest('label').hidden = !emi || el.partner.value !== 'Other';
+    if (el.count) el.count.closest('label').hidden = el.plan.value === PLANS[0];
+  };
+  f.addEventListener('change', show); show();
+}
+function editPlan(id) {
+  const a = find('admissions', id), known = !a.partner || PARTNERS.includes(a.partner);
+  formModal('Payment plan – ' + a.name, [['plan','Payment plan *','select',PLANS], ['partner','EMI partner','select',['', ...PARTNERS]], ['partnerOther','Partner name (if Other)']],
+    { plan: planOf(a), partner: known ? a.partner : 'Other', partnerOther: known ? '' : a.partner }, async v => {
+      const partner = partnerFrom(v); if (partner === null) return false;
+      await Store.save('admissions', { ...a, plan: v.plan, partner });
+    });
+  planFields();
+}
+function pay(id) {
+  const a = find('admissions', id);
+  formModal(`Collect fee — ${a.name} (balance ${money(balance(a))})`, [['amount','Amount (₹) *','number'], ['date','Date *','date'], ['mode','Mode','select',['Cash','UPI','Card','Bank transfer','Cheque','EMI partner']], ['ref','Reference no.']],
+    { amount: balance(a), date: isoDay(), mode: 'UPI' }, async v => {
+      await Store.load();
+      const amt = Number(v.amount);
+      if (!(amt > 0) || amt > balance(a)) { toast(`Enter an amount from 1 to ${money(balance(a))}`); return false; }
+      await Store.save('payments', { admissionId: id, amount: amt, date: v.date, mode: v.mode, ref: v.ref, by: Store.user.name });
+    });
+}
+function receipt(id) {
+  const p = find('payments', id), a = find('admissions', p.admissionId);
+  $('.print')?.remove();
+  const el = document.createElement('div'); el.className = 'print';
+  el.innerHTML = `<h1>${INST}</h1><p>Fee receipt <b>${esc(p.receiptNo)}</b> · ${fmt(p.date)}</p>
+    <p>Received from <b>${esc(a.name)}</b> (${esc(a.phone)})<br>Course: ${esc(courseName(a.courseId))}</p>
+    <h2>Amount: ${money(p.amount)}</h2><p>Mode: ${esc(p.mode)} ${esc(p.ref)}<br>Total fee: ${money(a.netFee)} · Balance today: ${money(balance(a))}</p>
+    <p style="margin-top:60px">Authorised signature</p>`;
+  document.body.appendChild(el); window.print();
+}
+function message(id, kind) {
+  const r = find(kind === 'adm' ? 'admissions' : 'leads', id), leadId = kind === 'adm' ? r.leadId : r.id;
+  const adm = kind === 'adm' ? r : db.admissions.find(a => a.leadId === r.id);
+  const counsellor = find('leads', leadId)?.counsellor || Store.user.name;
+  const fill = k => TEMPLATES[k].replace(/\{(\w+)\}/g, (_, x) => ({ name: r.name, course: courseName(r.courseId), inst: INST, counsellor, balance: money(adm ? balance(adm) : 0) }[x]));
+  const names = Object.keys(TEMPLATES).filter(k => k !== 'Fee reminder' || (adm && balance(adm) > 0));
+  const first = kind === 'adm' ? (names.includes('Fee reminder') ? 'Fee reminder' : 'Admission confirmed') : 'Follow-up';
+  openModal(`<h2>Message ${esc(r.name)}</h2><div class="form"><label class="full">Template<select id="tpl">${names.map(n => `<option ${n === first ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="full">Message<textarea id="body" rows="5">${esc(fill(first))}</textarea></label></div>
+    <p class="mut">Opens your app with the message filled in. Press send there.</p>
+    <div class="actions"><button data-act="close">Close</button><button data-send="SMS">SMS</button>${r.email ? '<button data-send="Email">Email</button>' : ''}<button class="primary" data-send="WhatsApp">WhatsApp</button></div>`);
+  $('#tpl').onchange = e => $('#body').value = fill(e.target.value);
+  document.querySelectorAll('[data-send]').forEach(b => b.onclick = () => {
+    const via = b.dataset.send, text = $('#body').value, t = encodeURIComponent(text);
+    if (via === 'WhatsApp') window.open(`https://wa.me/${digits(r.phone)}?text=${t}`, '_blank', 'noopener');
+    else location.href = via === 'SMS' ? `sms:${dial(r.phone)}?body=${t}` : `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(INST)}&body=${t}`;
+    guard(async () => { await logActivity(leadId, via + ' opened', text); closeModal(); });
+  });
+}
+function editRec(tableName, id, title, fields, defaults, check) {
+  const rec = find(tableName, id) || defaults;
+  formModal(title, fields, rec, async v => {
+    const out = { ...rec, ...v };
+    if (check && check(out) === false) return false;
+    await Store.save(tableName, out);
+  });
+}
+function editStaff(id) {
+  const old = find('staff', id) || { role: 'counsellor' };
+  formModal('Staff member', [['name','Name *'], ['email','Login email *','email'], ['role','Role','select',['admin','counsellor','accountant']]], old, async v => {
+    const o = { ...old, ...v, email: v.email.trim().toLowerCase() };
+    if (db.staff.some(s => s.id !== o.id && (s.name === o.name || s.email.toLowerCase() === o.email))) { toast('Name or email already used'); return false; }
+    if (o.id === Store.user.id && o.role !== 'admin') { toast('You cannot remove your own admin role'); return false; }
+    await Store.save('staff', o);
+    if (old.name && old.name !== o.name) for (const l of db.leads.filter(l => l.counsellor === old.name)) await Store.save('leads', { ...l, counsellor: o.name });
+    if (o.id === Store.user.id) Store.user = o;
+  });
+}
+async function remove(tableName, id, inUse) {
+  if (inUse) return toast('Cannot delete: it is in use.');
+  if (!confirm('Delete this permanently?')) return;
+  await Store.remove(tableName, id); closeModal(); render();
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+const csv = rows => '\ufeff' + rows.map(r => r.map(v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(',')).join('\r\n');
+function parseCsv(text) {
+  const rows = [[]]; let cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { rows.at(-1).push(cur); cur = ''; }
+    else if (c === '\n') { rows.at(-1).push(cur); cur = ''; rows.push([]); }
+    else if (c !== '\r') cur += c;
+  }
+  rows.at(-1).push(cur);
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function pickFile(accept, fn) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => guard(async () => fn(await i.files[0].text())); i.click(); }
+
+const exportRows = list => download('leads.csv', csv([['name','phone','parentPhone','email','course','source','stage','description','createdDate','counsellor','followUp'],
+  ...list.map(l => [l.name, l.phone, l.parentPhone, l.email, find('courses', l.courseId)?.name || '', l.source, l.stage, l.description, l.createdDate, l.counsellor, l.followUp])]), 'text/csv');
+const clearFilters = () => { Object.assign(filters, { q: '', stage: [], source: [], course: [], counsellor: [], follow: [], from: '', to: '', preset: null }); ui.page = 1; ui.selected.clear(); const q = $('#search'); if (q) q.value = ''; };
+const refreshList = () => { const el = $('#leadlist'); if (el) el.innerHTML = leadRows(); };
+
+const actions = {
+  close: closeModal,
+  menu: () => $('nav').classList.toggle('open'),
+  drill: i => { clearFilters(); filters.preset = drills[i]; ui.view = 'list'; render(); $('#leads').scrollIntoView({ behavior: 'smooth' }); },
+  showAll: () => { filters.preset = null; render(); },
+  resetFilters: () => { clearFilters(); render(); },
+  toggleFilter: () => { ui.filterOpen = !ui.filterOpen; render(); },
+  setView: v => { ui.view = v; render(); },
+  page: d => { ui.page += Number(d); refreshList(); },
+  refresh: async () => { await Store.load(); render(); toast('Refreshed'); },
+  clearSel: () => { ui.selected.clear(); refreshList(); },
+  exportSelected: () => exportRows(db.leads.filter(l => ui.selected.has(l.id))),
+  bulkEdit: () => formModal(`Update ${ui.selected.size} lead(s)`, [['stage','Lead stage','select',[['','No change'], ...STAGES.filter(x => x !== WON)]], ['counsellor','Counsellor','select',[['','No change'], ...db.staff.map(s => s.name)]]], {}, async v => {
+    for (const l of db.leads.filter(l => ui.selected.has(l.id))) {
+      const next = { ...l };
+      if (v.stage && !db.admissions.some(a => a.leadId === l.id)) next.stage = v.stage;
+      if (v.counsellor) next.counsellor = v.counsellor;
+      await Store.save('leads', next);
+    }
+    ui.selected.clear();
+  }),
+  addLead: () => editLead(), editLead, view: id => { closeModal(); location.hash = 'lead/' + id; },
+  goBack: () => history.length > 1 ? history.back() : (location.hash = 'Enquiries'),
+  addTask: id => taskForm(id), editTask: id => taskForm(null, id),
+  taskDone: async id => { const t = await Store.save('tasks', { ...find('tasks', id), done: true }); await logActivity(t.leadId, 'Task done', t.title); await emailReminder(t, true); render(); },
+  delTask: async id => { if (!confirm('Delete this task?')) return; const t = find('tasks', id); await Store.remove('tasks', id); await emailReminder(t, true); render(); },
+  gcal: id => { const t = find('tasks', id), s = new Date(t.at), q = new URLSearchParams({ action: 'TEMPLATE', text: t.title + ' – ' + (find('leads', t.leadId)?.name || ''), dates: stamp(s) + '/' + stamp(new Date(+s + 900000)), details: taskText(t) }); window.open('https://calendar.google.com/calendar/render?' + q, '_blank', 'noopener'); },
+  ics: id => { const t = find('tasks', id), s = new Date(t.at), x = v => String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+    download('task.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Asthra CRM//EN','BEGIN:VEVENT','UID:' + t.id + '@asthra-crm','DTSTAMP:' + stamp(new Date()),'DTSTART:' + stamp(s),'DTEND:' + stamp(new Date(+s + 900000)),'SUMMARY:' + x(t.title + ' – ' + (find('leads', t.leadId)?.name || '')),'DESCRIPTION:' + x(taskText(t)),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:' + x(t.title),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'), 'text/calendar'); },
+  enableNotify: async () => { if (!('Notification' in window)) return toast('This browser does not support notifications. On iPhone, add the site to the Home Screen first.'); const p = await Notification.requestPermission(); render(); toast(p === 'granted' ? 'Notifications are on' : 'Notifications were not allowed'); },
+  saveReminderUrl: () => { const v = $('#remurl').value.trim(); if (v && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)) return toast('Paste the web app URL ending in /exec'); lsSet('asthra-reminder-url', v); toast('Saved on this device'); }, followup, admit, pay, receipt,
+  msg: (id, el) => message(id, el.dataset.kind),
+  delLead: async id => {
+    if (db.admissions.some(a => a.leadId === id)) return toast('Cannot delete: this lead has an admission.');
+    if (!confirm('Delete this lead permanently?')) return;
+    for (const t of db.tasks.filter(t => t.leadId === id)) { await emailReminder(t, true); await Store.remove('tasks', t.id); }
+    await Store.remove('leads', id); location.hash = 'Enquiries';
+  },
+  course: id => editRec('courses', id, 'Course', [['name','Course name *'], ['duration','Duration'], ['fee','Fee (₹) *','number']], {}, o => { o.fee = Number(o.fee); }),
+  batch: id => db.courses.length ? editRec('batches', id, 'Batch', [['name','Batch name *'], ['courseId','Course *','select', db.courses.map(c => [c.id, c.name])], ['timing','Timing'], ['startDate','Start date','date'], ['capacity','Seats *','number'], ['faculty','Faculty']], { courseId: db.courses[0].id, capacity: 30 }, o => { o.capacity = Number(o.capacity); }) : toast('Add a course first'),
+  editPlan,
+  exportSchedule: () => download('fee-schedule.csv', csv([['Due date','Student','Phone','Course','Payment plan','EMI partner','Instalment','Amount','Paid','Pending'],
+    ...scheduleRows().map(i => [i.due, i.a.name, i.a.phone, courseName(i.a.courseId), planOf(i.a), i.a.partner || '', 'No. ' + i.no, i.amount, i.got, i.pending])]), 'text/csv'),
+  delPay: id => remove('payments', id, false),
+  delAdm: async id => {
+    const a = find('admissions', id);
+    if (db.payments.some(p => p.admissionId === id)) return toast('Delete this student\'s receipts first (Fees page).');
+    if (!confirm(`Cancel the admission of ${a.name}?`)) return;
+    await Store.remove('admissions', id);
+    const l = find('leads', a.leadId);
+    if (l) await Store.save('leads', { ...l, stage: 'FOLLOW UP' });
+    render();
+  },
+  delCourse: id => remove('courses', id, [...db.batches, ...db.leads, ...db.admissions].some(x => x.courseId === id)),
+  delBatch: id => remove('batches', id, db.admissions.some(a => a.batchId === id)),
+  staff: id => editStaff(id),
+  delStaff: id => remove('staff', id, id === Store.user.id),
+  exportLeads: () => exportRows(filteredLeads()),
+  exportDues: () => download('fee-dues.csv', csv([['Student','Phone','Net fee','Paid','Balance','Overdue','Next due'], ...db.admissions.filter(a => balance(a) > 0).map(a => [a.name, a.phone, a.netFee, paid(a), balance(a), overdue(a), nextDue(a)])]), 'text/csv'),
+  importCsv: () => pickFile('.csv', async text => {
+    const [hdr, ...rows] = parseCsv(text.replace(/^\ufeff/, ''));
+    const keys = hdr.map(h => h.trim().toLowerCase());
+    if (!keys.includes('name') || !keys.includes('phone')) return toast('CSV needs "name" and "phone" columns');
+    const seen = new Set(db.leads.map(l => digits(l.phone))); let n = 0;
+    for (const r of rows) {
+      const g = k => (r[keys.indexOf(k.toLowerCase())] || '').trim().replace(/^'(?=[=+\-@])/, '');
+      const d = digits(g('phone'));
+      if (!g('name') || d.length < 10 || seen.has(d)) continue;
+      const day = k => /^\d{4}-\d{2}-\d{2}$/.test(g(k)) ? g(k) : '';
+      await Store.save('leads', { name: g('name'), phone: g('phone'), parentPhone: g('parentPhone'), email: g('email'), courseId: db.courses.find(c => c.name === g('course'))?.id || '', source: SOURCES.includes(g('source')) ? g('source') : 'Other', stage: STAGES.includes(g('stage')) && g('stage') !== WON ? g('stage') : STAGES[0], description: g('description'), createdDate: day('createdDate') || isoDay(), counsellor: g('counsellor'), followUp: day('followUp') });
+      seen.add(d); n++;
+    }
+    render(); toast(`Imported ${n}; skipped ${rows.length - n} (duplicate or incomplete)`);
+  }),
+  backup: () => download(`asthra-crm-backup-${isoDay()}.json`, JSON.stringify(db), 'application/json'),
+  restore: () => pickFile('.json', text => {
+    const data = JSON.parse(text);
+    if (!TABLES.every(t => t === 'tasks' || Array.isArray(data[t]))) return toast('Not a CRM backup file');
+    if (!confirm('Replace all current data with this backup?')) return;
+    upgrade(data); TABLES.forEach(t => db[t] = data[t]); db.version = 2; Store.persist(); render();
+  }),
+  reset: () => {
+    if (!confirm('Delete ALL data in this browser and start empty?')) return;
+    ['courses','batches','leads','admissions','payments','activities','tasks'].forEach(t => db[t] = []); Store.persist(); render();
+  },
+  logout: () => guard(async () => { await Store.logout(); location.reload(); })
+};
+
+/* ---------- shell ---------- */
+const current = () => { const p = decodeURIComponent(location.hash.slice(1)); return pages[p] || p.startsWith('lead/') ? p : 'Dashboard'; };
+const ICONS = {
+  Tasks: 'M5 4h14v16H5zM8 12l3 3 5-6',
+  Dashboard: 'M3 11 12 4l9 7M6 10v10h12V10', Enquiries: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8', 'Follow-ups': 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  Admissions: 'M12 4 2 9l10 5 10-5zM6 12v5c3 3 9 3 12 0v-5', Fees: 'M7 5h10M7 9h10M8 5c8 0 8 9 0 9l7 6', 'Fee Report': 'M5 20V10M12 20V4M19 20v-7',
+  'Courses & Batches': 'M4 5h7v15H4zM13 5h7v15h-7z', Reports: 'M12 3v9h9a9 9 0 1 1-9-9', Settings: 'M4 7h16M4 17h16M9 4v6M15 14v6'
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+function render() {
+  const route = current(), isLead = route.startsWith('lead/'), p = isLead ? 'Enquiries' : route;
+  const title = isLead ? 'Lead details' : p === 'Enquiries' ? 'Leads' : p;
+  const open = $('details.charts'); if (open) ui.charts = open.open;
+  $('#app').innerHTML = `<div class="shell"><nav><div class="logo"><span>A</span>${INST}</div>${Object.keys(pages).map(n => `<a href="#${encodeURIComponent(n)}" class="${n === p ? 'on' : ''}">${icon(n)}${n}</a>`).join('')}${CLOUD ? '<a href="#" data-act="logout">Sign out</a>' : ''}</nav>
+    <div class="content"><header class="top"><button class="menu" data-act="menu" aria-label="Menu">☰</button><h1>${title}</h1>
+      <input id="search" type="search" placeholder="Search records" value="${esc(filters.q)}" aria-label="Search records"><button class="plus" data-act="addLead" aria-label="New enquiry">+</button></header>
+    <main>${CLOUD ? '' : '<div class="banner"><b>Demo mode:</b> data is saved only in this browser and is not shared with other staff.</div>'}${isLead ? leadPage(route.slice(5)) : pages[p]()}</main></div></div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  if (el.dataset.act === 'logout') e.preventDefault();
+  guard(async () => actions[el.dataset.act](el.dataset.id, el));
+});
+// Choosing Dashboard or Enquiries from the menu starts with every lead.
+document.addEventListener('click', e => { const a = e.target.closest('nav a'); if (a && ['#Dashboard','#Enquiries'].includes(a.getAttribute('href'))) { clearFilters(); $('nav').classList.remove('open'); render(); } });
+document.addEventListener('input', e => {
+  if (e.target.id === 'search') { filters.q = e.target.value; ui.page = 1; refreshList(); }
+});
+document.addEventListener('keydown', e => { if (e.target.id === 'search' && e.key === 'Enter' && !$('#leadlist')) location.hash = 'Enquiries'; });
+document.addEventListener('change', e => {
+  const el = e.target, d = el.dataset;
+  if (d.stage) { guard(async () => { await Store.save('leads', { ...find('leads', d.stage), stage: el.value, ...([WON, LOST].includes(el.value) ? { followUp: '' } : {}) }); await logActivity(d.stage, 'Stage', 'Changed to ' + el.value); render(); toast('Stage updated'); }); }
+  else if (d.f) { filters[d.f] = el.checked ? [...filters[d.f], el.value] : filters[d.f].filter(x => x !== el.value); ui.page = 1; refreshList(); }
+  else if (d.sel) { el.checked ? ui.selected.add(d.sel) : ui.selected.delete(d.sel); refreshList(); }
+  else if ('selall' in d) { document.querySelectorAll('[data-sel]').forEach(c => el.checked ? ui.selected.add(c.dataset.sel) : ui.selected.delete(c.dataset.sel)); refreshList(); }
+  else if ('sort' in d) { ui.sort = el.value; refreshList(); }
+  else if (d.filter === 'fuCounsellor') { ui.fuCounsellor = el.value; render(); }
+  else if (d.filter) { filters[d.filter] = el.value; ui.page = 1; refreshList(); }
+  if (d.range) { range[d.range] = el.value; render(); }
+  if (d.rep) { rep[d.rep] = el.value; render(); }
+});
+window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0, 0); guard(async () => { if (CLOUD && Store.user) { await Store.load(); if (!$('#modal').open) render(); } }); });
+
+function loginScreen() {
+  $('#app').innerHTML = `<form class="card login"><h1>${INST} CRM</h1><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><button class="primary">Sign in</button></form>`;
+  $('.login').onsubmit = e => { e.preventDefault(); guard(async () => { const f = new FormData(e.target); await Store.login(f.get('email'), f.get('password')); await start(); }); };
+}
+async function start() {
+  try { if (await Store.init()) { render(); checkTasks(); } else loginScreen(); }
+  catch (e) { console.error(e); if (sb) loginScreen(); else $('#app').textContent = e.message; toast(e.message); }
+}
+start();
+</script>
+</body>
+</html>
